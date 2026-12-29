@@ -5,36 +5,76 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nexora News</title>
 <style>
-body{margin:0;font-family:sans-serif;color:#14213d;line-height:1.6}
-h1{margin:0;padding:20px;background:#14213d;color:#fff;border-bottom:5px solid #e8a317}
-#news{max-width:720px;margin:auto;padding:0 16px}
-#news a{display:block;padding:16px 0;border-bottom:1px solid #ddd;color:inherit;text-decoration:none;font-weight:700}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;color:#0b1a33;background:#fff}
+header,#cats{background:#061a38;color:#fff;display:flex;align-items:center;gap:16px;padding:14px 4%;overflow-x:auto}
+header b{font-size:1.6rem;margin-right:auto}
+i{font-style:normal;color:#e0262e}
+button{font:inherit;background:none;border:0;color:inherit;padding:6px 10px;border-bottom:3px solid transparent}
+button.on{border-color:#c8141c}
+#trend{display:flex;gap:24px;overflow-x:auto;white-space:nowrap;padding:12px 4%;border-bottom:1px solid #ddd}
+#trend a{color:inherit;text-decoration:none}
+.wrap{padding:16px 4%}
+.top{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+h1{font:700 2.8rem/1.15 serif;margin:16px 0}
+.red{background:#c8141c;color:#fff;border-radius:6px;padding:12px 20px}
+.pic{background:linear-gradient(135deg,#244a70,#061a38);background-size:cover;min-height:120px}
+.big{min-height:320px;border-radius:12px;color:#fff;padding:20px;display:flex;flex-direction:column;justify-content:flex-end}
+.row,.card{border:1px solid #ddd;border-radius:10px;overflow:hidden}
+.row{display:flex;margin-bottom:8px}
+.row .pic{flex:0 0 100px;min-height:90px}
+.row div+div{padding:10px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.card h3,.card p{margin:10px 12px}
+small{color:#c8141c;font-weight:700}
+dialog{width:92%;max-width:600px;border:0;border-radius:12px;padding:20px}
 </style>
 </head>
 <body>
-<h1>Nexora News</h1>
-<div id="news">செய்திகள் வருகின்றன…</div>
+<header><b>NEXORA<i>NEWS</i></b></header>
+<div id="trend"><small>TRENDING</small></div>
+<div class="wrap top">
+  <div><h1>Breaking News &amp; Timely Updates</h1><p>சமீபத்திய செய்திகளும் விளக்கங்களும்.</p><button class="red" onclick="cats.scrollIntoView()">Read Latest News</button></div>
+  <div class="pic big" id="big"></div>
+  <div id="side"></div>
+</div>
+<div id="cats"></div>
+<div class="wrap"><h2>Featured Articles</h2><div class="grid" id="grid"></div></div>
+<dialog id="box"><h2 id="t"></h2><p id="x"></p><button class="red" onclick="box.close()">மூடு</button></dialog>
 <script>
-const FEED="https://feeds.bbci.co.uk/tamil/rss.xml";
-const box=document.getElementById("news");
-async function load(){
-  try{
-    const res=await fetch("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(FEED));
-    const data=await res.json();
-    if(data.status!=="ok") throw new Error();
-    box.textContent="";
-    for(const item of data.items){
-      const a=document.createElement("a");
-      a.textContent=item.title+" (BBC Tamil)";
-      a.href=item.link;
-      box.append(a);
-    }
-  }catch(e){
-    box.textContent="செய்திகள் வரவில்லை. Refresh செய்யவும்.";
-  }
+// [வகை, தலைப்பு, செய்தி, ஃபோட்டோ பெயர்]
+const A=[
+ ["Politics","அரசியல் தலைப்பு","சாம்பிள் செய்தி.",""],
+ ["Business","வணிகத் தலைப்பு","சாம்பிள் செய்தி.",""],
+ ["Technology","தொழில்நுட்பத் தலைப்பு","சாம்பிள் செய்தி.",""],
+ ["World","உலகத் தலைப்பு","சாம்பிள் செய்தி.",""]
+];
+const $=id=>document.getElementById(id);
+const photo=a=>a[3]?`style="background-image:url('${a[3]}')"`:"";
+function open_(a){$("t").textContent=a[1];$("x").textContent=a[2];$("box").showModal();}
+function make(cls,a,html){
+  const d=document.createElement("div");
+  d.className=cls;d.innerHTML=html;d.onclick=()=>open_(a);
+  return d;
 }
-load();
-setInterval(load,15*60*1000);
+$("big").innerHTML=`<span>TOP STORY</span><h2>${A[0][1]}</h2>`;
+if(A[0][3]) $("big").style.backgroundImage=`linear-gradient(#0000,#061a38),url('${A[0][3]}')`;
+$("big").onclick=()=>open_(A[0]);
+A.forEach(a=>$("side").append(make("row",a,`<div class="pic" ${photo(a)}></div><div><small>${a[0]}</small><br><b>${a[1]}</b></div>`)));
+function show(c){
+  $("grid").replaceChildren(...A.filter(a=>c==="All"||a[0]===c).map(a=>make("card",a,`<div class="pic" ${photo(a)}></div><h3>${a[1]}</h3><p>${a[2]}</p>`)));
+  for(const b of $("cats").children) b.className=b.textContent===c?"on":"";
+}
+["All",...A.map(a=>a[0])].forEach(c=>{
+  const b=document.createElement("button");
+  b.textContent=c;b.onclick=()=>show(c);$("cats").append(b);
+});
+show("All");
+fetch("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent("https://feeds.bbci.co.uk/tamil/rss.xml"))
+.then(r=>r.json()).then(d=>d.items.slice(0,5).forEach(i=>{
+  const l=document.createElement("a");
+  l.href=i.link;l.textContent=i.title+" (BBC)";$("trend").append(l);
+})).catch(()=>{});
 </script>
 </body>
 </html>
