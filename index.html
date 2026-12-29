@@ -1,1 +1,40 @@
-index.html 
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nexora News</title>
+<style>
+body{margin:0;font-family:sans-serif;color:#14213d;line-height:1.6}
+h1{margin:0;padding:20px;background:#14213d;color:#fff;border-bottom:5px solid #e8a317}
+#news{max-width:720px;margin:auto;padding:0 16px}
+#news a{display:block;padding:16px 0;border-bottom:1px solid #ddd;color:inherit;text-decoration:none;font-weight:700}
+</style>
+</head>
+<body>
+<h1>Nexora News</h1>
+<div id="news">செய்திகள் வருகின்றன…</div>
+<script>
+const FEED="https://feeds.bbci.co.uk/tamil/rss.xml";
+const box=document.getElementById("news");
+async function load(){
+  try{
+    const res=await fetch("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(FEED));
+    const data=await res.json();
+    if(data.status!=="ok") throw new Error();
+    box.textContent="";
+    for(const item of data.items){
+      const a=document.createElement("a");
+      a.textContent=item.title+" (BBC Tamil)";
+      a.href=item.link;
+      box.append(a);
+    }
+  }catch(e){
+    box.textContent="செய்திகள் வரவில்லை. Refresh செய்யவும்.";
+  }
+}
+load();
+setInterval(load,15*60*1000);
+</script>
+</body>
+</html>
